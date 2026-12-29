@@ -56,7 +56,7 @@ struct CPU{
                 r_flag=false;
                 break;
             default:
-                break;
+                throw runtime_error("Invalid opcode: "+to_string(opcode));
         }
     }
 }cpu;
@@ -199,18 +199,24 @@ void readFile(){
             throw runtime_error("Line "+to_string(lineNumber)+": " +e.what());
         }
     }
-    for(int i=0;i<program.size();i++)
+    for(size_t i=0;i<program.size();i++)
         cpu.mem[i]=program[i];
 }
 
 int main(){
-    readFile();
-    while(cpu.r_flag){
-        cpu.fetch();
-        if(!cpu.r_flag)
-            break;
-        cpu.decode();
-        cpu.execute();
+    try{
+        readFile();
+        while(cpu.r_flag){
+            cpu.fetch();
+            if(!cpu.r_flag)
+                break;
+            cpu.decode();
+            cpu.execute();
+        }
     }
-
+    catch(const exception &e){
+        cerr<<"Error: "<<e.what()<<"\n";
+        return 1;
+    }
+    return 0;
 }
